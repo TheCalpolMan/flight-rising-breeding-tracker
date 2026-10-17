@@ -45,6 +45,10 @@ private:
 
     bool doesCombinationContainAllSets(const std::vector<unsigned int>& combination) const;
 
+    bool doesCombinationHaveInbreeding(const std::vector<unsigned int>& combination) const;
+
+    bool doesCombinationContainDragon(const std::vector<unsigned int>& combination, const std::shared_ptr<Dragon> dragon) const;
+
     std::vector<std::shared_ptr<Dragon>> getPossibleParentPermutationFromSeed(int count, int seed) const;
 
     std::vector<std::shared_ptr<Dragon>> getSeededCombinationPermutation(std::vector<unsigned int> combination, int seed) const;

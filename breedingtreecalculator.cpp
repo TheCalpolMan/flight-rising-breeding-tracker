@@ -2,6 +2,7 @@
 
 #include <list>
 #include <cassert>
+#include <iostream> // TODO remove
 
 #include "tracy/Tracy.hpp"
 
@@ -67,6 +68,12 @@ const std::multiset<BreedingTreeConfig> &BreedingTreeCalculator::getConfigs()
                 continue;
             }
 
+            if (doesCombinationHaveInbreeding(combination))
+            {
+                std::cout << "combination of length " << parentCount << "removed" << std::endl; // TODO remove
+                continue;
+            }
+
             int permutationCount = factorial(parentCount);
 
             for (int permutationSeed = 0; permutationSeed < permutationCount; permutationSeed++)
@@ -107,7 +114,7 @@ const std::multiset<BreedingTreeConfig> &BreedingTreeCalculator::getConfigs()
     return validTreeConfigs;
 }
 
-std::vector<std::function<bool (const Dragon &aim, std::shared_ptr<Dragon>)> > BreedingTreeCalculator::conditions =
+std::vector<std::function<bool (const Dragon &aim, std::shared_ptr<Dragon>)>> BreedingTreeCalculator::conditions =
 {
     [](const Dragon& aim, std::shared_ptr<Dragon> dragon) {return dragon->male;},
     [](const Dragon& aim, std::shared_ptr<Dragon> dragon) {return !dragon->male;},
@@ -318,6 +325,51 @@ bool BreedingTreeCalculator::doesCombinationContainAllSets(const std::vector<uns
     }
 
     return target == score;
+}
+
+bool BreedingTreeCalculator::doesCombinationHaveInbreeding(const std::vector<unsigned int> &combination) const
+{
+    int smallestGenerationalGap = 7;
+
+    for (unsigned int index : combination)
+    {
+        const auto& dragon = possibleParents.at(index);
+
+        for (const auto& relation : dragon->lineage)
+        {
+            if (relation.second.expired())
+            {
+                continue;
+            }
+
+            if (!doesCombinationContainDragon(combination, relation.second.lock()))
+            {
+                continue;
+            }
+
+            smallestGenerationalGap = std::min(relation.first, smallestGenerationalGap);
+        }
+    }
+
+    if (smallestGenerationalGap == -1)
+    {
+        return false;
+    }
+
+    return (6 - smallestGenerationalGap) <= (combination.size() - 2);
+}
+
+bool BreedingTreeCalculator::doesCombinationContainDragon(const std::vector<unsigned int> &combination, const std::shared_ptr<Dragon> dragon) const
+{
+    for (unsigned int index : combination)
+    {
+        if (dragon == possibleParents.at(index))
+        {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 std::vector<std::shared_ptr<Dragon>> BreedingTreeCalculator::getPossibleParentPermutationFromSeed(int count, int seed) const
