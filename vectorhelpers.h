@@ -7,7 +7,7 @@
 namespace VectorHelpers
 {
     template<typename T>
-    int getIndex(const std::vector<T>& target, const T& value)
+    int getIndex(const std::vector<T>& target, const T& value, bool errorOnNonContain = true)
     {
         for (int i=0;i<target.size();i++)
         {
@@ -17,7 +17,12 @@ namespace VectorHelpers
             }
         }
 
-        throw std::invalid_argument("value does not exist");
+        if (errorOnNonContain)
+        {
+            throw std::invalid_argument("value does not exist");
+        }
+
+        return -1;
     }
 };
 

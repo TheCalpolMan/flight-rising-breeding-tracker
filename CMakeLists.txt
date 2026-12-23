@@ -68,6 +68,9 @@ find_package(Qt6 REQUIRED COMPONENTS Core)
         dragonregex.h dragonregex.cpp
         lineageedge.cpp lineageedge.h lineagegraphwidget.cpp lineagegraphwidget.h lineagenode.cpp lineagenode.h
         lineageviewdialog.h lineageviewdialog.cpp lineageviewdialog.ui
+        minimumdummiescalculator.h minimumdummiescalculator.cpp
+        dummypossibility.h dummypossibility.cpp
+        binarytreedummynode.h binarytreedummynode.cpp
 
 
     )
